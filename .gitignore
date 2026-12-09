@@ -1,15 +1,23 @@
-# Backend
-backend/node_modules/
-backend/.env
+# Dependencies
+node_modules/
+**/node_modules/
 
-# Frontend
-frontend/node_modules/
-frontend/.env
-frontend/dist/
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Build files
+dist/
+build/
 
 # Logs
 *.log
+npm-debug.log*
 
-# OS
+# OS files
 .DS_Store
 Thumbs.db
+
+# IDE
+.vscode/
