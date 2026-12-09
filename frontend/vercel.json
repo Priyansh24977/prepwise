@@ -1,8 +1,9 @@
+
 {
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/api/:path*",
+      "destination": "https://prepwise-o57e.onrender.com/api/:path*"
     }
   ]
 }
