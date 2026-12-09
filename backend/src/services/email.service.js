@@ -1,54 +1,15 @@
 
-import nodemailer from 'nodemailer';
+import { Resend } from 'resend';
 
-let cachedTransporter;
-let cachedSignature;
-
-function getTransporter() {
-    const host = process.env.SMTP_HOST || process.env.EMAIL_HOST || 'smtp.gmail.com';
-    const port = Number(process.env.SMTP_PORT || process.env.EMAIL_PORT || 587);
-    const user = process.env.SMTP_USER || process.env.EMAIL_USER;
-    const pass = process.env.SMTP_PASS || process.env.EMAIL_PASS;
-
-    if (!host || !user || !pass) {
-        const error = new Error(
-            'Email is not configured. Add SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASS.'
-        );
-        error.code = 'EMAIL_NOT_CONFIGURED';
-        throw error;
-    }
-
-    const signature = `${host}:${port}:${user}`;
-
-    if (!cachedTransporter || cachedSignature !== signature) {
-        cachedTransporter = nodemailer.createTransport({
-            host,
-            port,
-            secure: port === 465,
-            family: 4, // Prefer IPv4 instead of IPv6
-            auth: {
-                user,
-                pass,
-            },
-            connectionTimeout: 20000,
-            greetingTimeout: 20000,
-            socketTimeout: 30000,
-        });
-
-        cachedSignature = signature;
-    }
-
-    return cachedTransporter;
-}
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function sendOtpEmail(email, otp) {
-    const transporter = getTransporter();
+    const apiKey = process.env.RESEND_API_KEY;
+    const from = process.env.RESEND_FROM || 'PrepWise AI <onboarding@resend.dev>';
 
-    const from =
-        process.env.SMTP_FROM ||
-        process.env.EMAIL_FROM ||
-        process.env.SMTP_USER ||
-        process.env.EMAIL_USER;
+    if (!apiKey) {
+        throw new Error('RESEND_API_KEY is not configured.');
+    }
 
     const html = `
       <div style="margin:0;background:#f3f0e8;padding:32px 16px;font-family:Arial,sans-serif;color:#202c2b">
@@ -61,27 +22,23 @@ export async function sendOtpEmail(email, otp) {
         </div>
       </div>`;
 
-    // Verify SMTP connectivity before sending.
-    await transporter.verify();
-
-    const result = await transporter.sendMail({
-        from: `PrepWise AI <${from}>`,
-        to: email,
+    const { data, error } = await resend.emails.send({
+        from,
+        to: [email],
         subject: 'Your PrepWise AI verification code',
         text: `Your PrepWise AI verification code is ${otp}. It expires in 5 minutes.`,
         html,
     });
 
-    if (!result.accepted?.length) {
-        throw new Error(
-            'The email provider did not accept the verification email. Check your SMTP settings.'
-        );
+    if (error) {
+        console.error('Resend OTP delivery failed:', error);
+        throw new Error(`OTP email delivery failed: ${error.message}`);
     }
 
-    console.log('OTP email sent successfully:', result.messageId);
+    console.log('OTP email accepted by Resend:', data?.id);
 
     return {
         success: true,
-        messageId: result.messageId,
+        messageId: data?.id,
     };
 }
