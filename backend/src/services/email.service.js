@@ -1,3 +1,4 @@
+
 import nodemailer from 'nodemailer';
 
 let cachedTransporter;
@@ -10,22 +11,30 @@ function getTransporter() {
     const pass = process.env.SMTP_PASS || process.env.EMAIL_PASS;
 
     if (!host || !user || !pass) {
-        const error = new Error('Email is not configured. Add SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASS to backend/.env.');
+        const error = new Error(
+            'Email is not configured. Add SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASS.'
+        );
         error.code = 'EMAIL_NOT_CONFIGURED';
         throw error;
     }
 
     const signature = `${host}:${port}:${user}`;
+
     if (!cachedTransporter || cachedSignature !== signature) {
         cachedTransporter = nodemailer.createTransport({
             host,
             port,
             secure: port === 465,
-            auth: { user, pass },
-            connectionTimeout: 15000,
-            greetingTimeout: 15000,
-            socketTimeout: 20000,
+            family: 4, // Prefer IPv4 instead of IPv6
+            auth: {
+                user,
+                pass,
+            },
+            connectionTimeout: 20000,
+            greetingTimeout: 20000,
+            socketTimeout: 30000,
         });
+
         cachedSignature = signature;
     }
 
@@ -34,7 +43,12 @@ function getTransporter() {
 
 export async function sendOtpEmail(email, otp) {
     const transporter = getTransporter();
-    const from = process.env.SMTP_FROM || process.env.EMAIL_FROM || process.env.SMTP_USER || process.env.EMAIL_USER;
+
+    const from =
+        process.env.SMTP_FROM ||
+        process.env.EMAIL_FROM ||
+        process.env.SMTP_USER ||
+        process.env.EMAIL_USER;
 
     const html = `
       <div style="margin:0;background:#f3f0e8;padding:32px 16px;font-family:Arial,sans-serif;color:#202c2b">
@@ -47,6 +61,9 @@ export async function sendOtpEmail(email, otp) {
         </div>
       </div>`;
 
+    // Verify SMTP connectivity before sending.
+    await transporter.verify();
+
     const result = await transporter.sendMail({
         from: `PrepWise AI <${from}>`,
         to: email,
@@ -56,8 +73,15 @@ export async function sendOtpEmail(email, otp) {
     });
 
     if (!result.accepted?.length) {
-        throw new Error('The email provider did not accept the verification email. Check your SMTP settings.');
+        throw new Error(
+            'The email provider did not accept the verification email. Check your SMTP settings.'
+        );
     }
 
-    return { success: true, messageId: result.messageId };
+    console.log('OTP email sent successfully:', result.messageId);
+
+    return {
+        success: true,
+        messageId: result.messageId,
+    };
 }
