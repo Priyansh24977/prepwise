@@ -1,0 +1,31 @@
+@use './style/button.scss';
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body, #root {
+  width: 100%;
+  min-height: 100%;
+  background: #f3f0e8;
+  color: #202c2b;
+  font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+body { min-width: 320px; }
+button, input, textarea, select { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+a { color: inherit; }
+
+/* PrepWise shared dark workspace foundation */
+:root {
+  color-scheme: dark;
+  --pw-bg: #101318;
+  --pw-surface: #171c23;
+  --pw-surface-raised: #1d242d;
+  --pw-border: #2a333e;
+  --pw-text: #edf0f2;
+  --pw-muted: #9aa4ad;
+  --pw-accent: #d58b72;
+  --pw-accent-soft: rgba(213,139,114,.13);
+}
+html, body, #root { background: var(--pw-bg); color: var(--pw-text); }
+button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--pw-accent); outline-offset: 3px; }
+::selection { background: rgba(213,139,114,.28); color: #fff; }

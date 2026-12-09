@@ -1,0 +1,5 @@
+import mongoose from 'mongoose';
+const roundSchema = new mongoose.Schema({ name: String, description: String, track: String, focusAreas: [String], estimatedDuration: String, linkedPractice: { type: String, enum: ['interview','defense','behavioral','coding','study'], default: 'study' } });
+const schema = new mongoose.Schema({ user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true }, companyName: { type: String, default: 'Target company' }, sourceType: { type: String, enum: ['jd','pdf'], required: true }, sourceText: { type: String, required: true, maxlength: 30000 }, eligibility: [String], tracks: [String], timeline: String, rounds: [roundSchema], dates: { examDate: Date, interviewDate: Date }, hoursPerDay: { type: Number, default: 2 }, weakAreas: [String], schedule: [{ date: Date, focus: String, tasks: [{ title: String, durationMinutes: Number, done: { type: Boolean, default: false }, linkedPractice: String }] }] }, { timestamps: true });
+schema.index({ user: 1, createdAt: -1 });
+export default mongoose.model('CompanyPlan', schema);

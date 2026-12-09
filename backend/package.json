@@ -1,0 +1,36 @@
+{
+  "name": "p1",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test",
+    "dev": "nodemon server.js",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@getbrevo/brevo": "^6.0.2",
+    "@google/genai": "^1.42.0",
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.7.4",
+    "multer": "^2.2.0",
+    "nodemailer": "^9.0.3",
+    "pdf-parse": "^2.4.5",
+    "pdfkit": "^0.20.1",
+    "puppeteer": "^25.8.0",
+    "resend": "^6.18.0",
+    "zod": "^3.25.76",
+    "zod-to-json-schema": "^3.25.1",
+    "express-rate-limit": "^8.1.0",
+    "ip-address": "^10.0.1"
+  }
+}

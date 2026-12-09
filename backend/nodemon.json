@@ -1,0 +1,6 @@
+{
+  "watch": ["src", "server.js", ".env"],
+  "ext": "js,json",
+  "ignore": ["node_modules", ".git", "*.log", "dist"],
+  "delay": 1000
+}
