@@ -77,3 +77,96 @@ export function generateReportPdf(report, res) {
 
     doc.end();
 }
+
+export function generateResumeFallbackPdf({ resume, selfDescription }) {
+    return new Promise((resolve, reject) => {
+        const doc = new PDFDocument({
+            size: "A4",
+            margins: {
+                top: 48,
+                bottom: 48,
+                left: 48,
+                right: 48
+            }
+        });
+
+        const chunks = [];
+
+        doc.on("data", (chunk) => chunks.push(chunk));
+        doc.on("end", () => resolve(Buffer.concat(chunks)));
+        doc.on("error", reject);
+
+        // Header
+        doc
+            .fillColor("#17202a")
+            .fontSize(23)
+            .font("Helvetica-Bold")
+            .text("RESUME", { align: "center" });
+
+        doc.moveDown(0.4);
+
+        doc
+            .strokeColor("#64748b")
+            .lineWidth(1)
+            .moveTo(48, doc.y)
+            .lineTo(547, doc.y)
+            .stroke();
+
+        doc.moveDown(1);
+
+        // Professional summary
+        if (selfDescription && selfDescription.trim()) {
+            doc
+                .fillColor("#17202a")
+                .font("Helvetica-Bold")
+                .fontSize(13)
+                .text("PROFESSIONAL SUMMARY");
+
+            doc.moveDown(0.4);
+
+            doc
+                .fillColor("#334155")
+                .font("Helvetica")
+                .fontSize(10)
+                .text(selfDescription.trim(), {
+                    lineGap: 4,
+                    align: "left"
+                });
+
+            doc.moveDown(1);
+        }
+
+        // Resume details
+        if (resume && resume.trim()) {
+            doc
+                .fillColor("#17202a")
+                .font("Helvetica-Bold")
+                .fontSize(13)
+                .text("RESUME DETAILS");
+
+            doc.moveDown(0.4);
+
+            doc
+                .fillColor("#334155")
+                .font("Helvetica")
+                .fontSize(10)
+                .text(resume.trim(), {
+                    lineGap: 4,
+                    align: "left"
+                });
+        }
+
+        if (
+            (!resume || !resume.trim()) &&
+            (!selfDescription || !selfDescription.trim())
+        ) {
+            doc
+                .fillColor("#475569")
+                .font("Helvetica")
+                .fontSize(11)
+                .text("No resume information was provided.");
+        }
+
+        doc.end();
+    });
+}

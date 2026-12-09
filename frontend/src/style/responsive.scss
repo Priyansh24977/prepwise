@@ -1,75 +1,280 @@
-@media (max-width: 768px) {
-  .interview-card__footer {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-    padding: 1.25rem;
-  }
+/* =========================================
+   PrepWise AI - Global Responsive Styles
+   ========================================= */
 
-  .footer-info {
-    text-align: center;
-    font-size: 0.9rem;
-    line-height: 1.5;
-  }
-
-  .generate-btn {
-    width: 100%;
-    max-width: 320px;
-    justify-content: center;
-  }
+/* Prevent horizontal overflow */
+* {
+    box-sizing: border-box;
 }
 
-@media (max-width: 768px) {
-  .interview-card__body {
-    flex-direction: column;
-  }
-
-  .panel-divider {
-    display: none;
-  }
-
-  .panel {
+html,
+body,
+#root {
     width: 100%;
-  }
+    min-height: 100%;
+    max-width: 100%;
 }
 
-
-
-
-@media (max-width: 768px) {
-  .interview-layout {
-    flex-direction: column;
-  }
-
-  .interview-nav,
-  .interview-sidebar {
-    width: 100%;
-  }
-
-  .interview-divider {
-    display: none;
-  }
+body {
+    overflow-x: hidden;
 }
 
-
-
-@media (max-width: 768px) {
-  .generate-btn,
-  .primary-button {
-    width: 100%;
-  }
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
 }
 
+pre,
+code {
+    max-width: 100%;
+    overflow-x: auto;
+}
 
+/* Keep form controls inside their containers */
+input,
+textarea,
+select {
+    max-width: 100%;
+    min-width: 0;
+}
 
+button {
+    max-width: 100%;
+    touch-action: manipulation;
+}
 
+/* Flexible layout safety */
+.workspace-home,
+.interview-page,
+.dashboard-container {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.workspace-main,
+.interview-content,
+.dashboard-body,
+.dashboard-card,
+.interview-nav,
+.interview-sidebar {
+    min-width: 0;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+    .dashboard-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .workspace-feature-row,
+    .strategy-grid,
+    .history-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-header {
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+}
+
+/* Mobile and small tablets */
 @media (max-width: 768px) {
-  h1 {
-    font-size: 2rem;
-  }
+    h1 {
+        font-size: clamp(1.65rem, 6vw, 2rem);
+        line-height: 1.2;
+    }
 
-  h2 {
-    font-size: 1.4rem;
-  }
+    h2 {
+        font-size: clamp(1.25rem, 5vw, 1.5rem);
+        line-height: 1.3;
+    }
+
+    p {
+        overflow-wrap: anywhere;
+    }
+
+    /* Main workspace */
+    .interview-page,
+    .workspace-home,
+    .dashboard-container {
+        width: 100%;
+        padding: 12px;
+    }
+
+    .interview-layout {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        border-radius: 12px;
+    }
+
+    .interview-nav,
+    .interview-sidebar,
+    .interview-content {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .interview-divider,
+    .panel-divider {
+        display: none;
+    }
+
+    /* Interview panels */
+    .interview-card__body {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .panel {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .interview-card__footer {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+        padding: 1rem;
+    }
+
+    .footer-info {
+        text-align: center;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    /* Buttons */
+    .generate-btn,
+    .primary-button {
+        width: 100%;
+        max-width: 100%;
+        justify-content: center;
+    }
+
+    /* Home page cards and grids */
+    .workspace-feature-row,
+    .strategy-grid,
+    .history-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .strategy-field,
+    .strategy-submit-row {
+        width: 100%;
+        min-width: 0;
+    }
+
+    /* Navigation */
+    .workspace-nav {
+        width: 100%;
+        max-width: 100%;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    /* Dashboard */
+    .dashboard-header {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+
+    .dashboard-body {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    .dashboard-card {
+        width: 100%;
+        padding: 1rem;
+    }
+
+    .report-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    /* Tables */
+    table {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    /* Tool pages */
+    .tools-container,
+    .tools-grid,
+    .tool-card {
+        max-width: 100%;
+        min-width: 0;
+    }
+}
+
+/* Small mobile phones */
+@media (max-width: 480px) {
+    .interview-page,
+    .workspace-home,
+    .dashboard-container {
+        padding: 8px;
+    }
+
+    .interview-layout {
+        border-radius: 10px;
+    }
+
+    .dashboard-card {
+        padding: 0.85rem;
+    }
+
+    .interview-card__footer {
+        padding: 0.85rem;
+    }
+
+    .workspace-nav {
+        align-items: stretch;
+    }
+
+    .workspace-nav button,
+    .workspace-nav a {
+        max-width: 100%;
+    }
+
+    input,
+    textarea,
+    select {
+        width: 100%;
+        font-size: 16px;
+    }
+
+    button {
+        min-height: 42px;
+    }
+}
+
+/* Very small screens */
+@media (max-width: 360px) {
+    h1 {
+        font-size: 1.5rem;
+    }
+
+    h2 {
+        font-size: 1.2rem;
+    }
+
+    .interview-page,
+    .workspace-home,
+    .dashboard-container {
+        padding: 6px;
+    }
 }

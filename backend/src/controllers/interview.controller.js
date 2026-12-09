@@ -1,7 +1,10 @@
 import { PDFParse } from 'pdf-parse';
 import { generateInterviewReport, generateResumePdf } from '../services/ai.service.js';
 import interviewReportModel from '../models/interviewReport.model.js';
-import { generateReportPdf } from '../services/pdf.service.js';
+import {
+    generateReportPdf,
+    generateResumeFallbackPdf
+} from '../services/pdf.service.js';
 
 export async function generateInterviewReportController(req, res) {
     try {
@@ -115,11 +118,15 @@ export async function downloadReportPdfController(req, res) {
     }
 }
 
+
 export async function generateResumePdfController(req, res) {
     try {
         const { interviewReportId } = req.params;
 
-        const interviewReport = await interviewReportModel.findOne({ _id: interviewReportId, user: req.user.id });
+        const interviewReport = await interviewReportModel.findOne({
+            _id: interviewReportId,
+            user: req.user.id
+        });
 
         if (!interviewReport) {
             return res.status(404).json({
@@ -129,7 +136,12 @@ export async function generateResumePdfController(req, res) {
 
         try {
             const { resume, jobDescription, selfDescription } = interviewReport;
-            const pdfBuffer = await generateResumePdf({ resume, jobDescription, selfDescription });
+
+            const pdfBuffer = await generateResumePdf({
+                resume,
+                jobDescription,
+                selfDescription
+            });
 
             res.set({
                 "Content-Type": "application/pdf",
@@ -137,13 +149,32 @@ export async function generateResumePdfController(req, res) {
             });
 
             return res.send(pdfBuffer);
+
         } catch (puppeteerErr) {
-            console.warn("⚠️ Puppeteer failed on cloud host (falling back to PDFKit):", puppeteerErr.message);
-            // Graceful fallback to PDFKit so PDF generation ALWAYS succeeds on Render / Linux servers
-            return generateReportPdf(interviewReport, res);
+            console.warn(
+                "Resume PDF generation fallback:",
+                puppeteerErr.message
+            );
+
+            const pdfBuffer = await generateResumeFallbackPdf({
+                resume: interviewReport.resume,
+                selfDescription: interviewReport.selfDescription
+            });
+
+            res.set({
+                "Content-Type": "application/pdf",
+                "Content-Disposition": `attachment; filename=PrepWise_Resume_${interviewReportId}.pdf`
+            });
+
+            return res.send(pdfBuffer);
         }
+
     } catch (err) {
         console.error("GENERATE RESUME PDF ERROR:", err);
-        return res.status(500).json({ success: false, message: err.message });
+
+        return res.status(500).json({
+            success: false,
+            message: err.message || "Failed to generate resume PDF"
+        });
     }
 }
